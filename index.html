@@ -1,0 +1,3718 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="tech-blue">
+<head>
+<meta charset="utf-8">
+<title>Buscador de lista de módulos</title>
+<meta name="claude:search" content="Buscador de catálogo de módulos y sensores electrónicos para Arduino. Escribes el nombre de un producto, como relay, ultrasonido o ESP32, y muestra el número de la lista donde está. Diseño tipo hoja de catálogo con números grandes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040b18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & THEMES (Mobile-First, Glassmorphism, Electric Palette)
+   ========================================================================== */
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 160ms;
+  --t-med: 260ms;
+  --t-slow: 400ms;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Theme 3 (Default): Modo Tecnológico Azul */
+:root,
+:root[data-theme="tech-blue"] {
+  color-scheme: dark;
+  --bg-base: #040b18;
+  --bg-grad-1: rgba(37, 99, 235, 0.22);
+  --bg-grad-2: rgba(14, 165, 233, 0.14);
+  --bg-grad-3: rgba(29, 78, 216, 0.12);
+  --surface-header: rgba(6, 15, 32, 0.78);
+  --surface-glass: rgba(10, 23, 46, 0.64);
+  --surface-glass-strong: rgba(12, 28, 56, 0.86);
+  --surface-glass-hover: rgba(16, 36, 70, 0.78);
+  --surface-subtle: rgba(56, 189, 248, 0.08);
+  --surface-input: rgba(7, 17, 36, 0.82);
+
+  --border-subtle: rgba(56, 189, 248, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.34);
+  --border-focus: #38bdf8;
+
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #64748b;
+
+  --accent: #38bdf8;
+  --accent-strong: #2563eb;
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-contrast: #031126;
+
+  --fav: #fbbf24;
+  --fav-soft: rgba(251, 191, 36, 0.14);
+  --fav-border: rgba(251, 191, 36, 0.35);
+
+  --hl-bg: rgba(56, 189, 248, 0.28);
+  --hl-ink: #e0f2fe;
+
+  --shadow-card: 0 8px 28px -8px rgba(0, 6, 20, 0.65), inset 0 1px 0 rgba(186, 230, 253, 0.08);
+  --shadow-hover: 0 18px 36px -12px rgba(2, 10, 28, 0.82), 0 0 24px -6px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(186, 230, 253, 0.15);
+  --shadow-modal: 0 28px 70px -16px rgba(0, 4, 15, 0.88), 0 0 0 1px rgba(56, 189, 248, 0.2);
+
+  --particle-dot: 56, 189, 248;
+  --particle-line: 37, 99, 235;
+}
+
+/* Theme 1: Modo Oscuro */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-base: #090d14;
+  --bg-grad-1: rgba(59, 130, 246, 0.11);
+  --bg-grad-2: rgba(148, 163, 184, 0.06);
+  --bg-grad-3: rgba(30, 58, 138, 0.08);
+  --surface-header: rgba(11, 16, 24, 0.82);
+  --surface-glass: rgba(18, 24, 34, 0.72);
+  --surface-glass-strong: rgba(22, 29, 41, 0.92);
+  --surface-glass-hover: rgba(27, 35, 49, 0.85);
+  --surface-subtle: rgba(148, 163, 184, 0.08);
+  --surface-input: rgba(13, 18, 27, 0.88);
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-focus: #60a5fa;
+
+  --ink-primary: #f8fafc;
+  --ink-secondary: #9ca3af;
+  --ink-muted: #6b7280;
+
+  --accent: #60a5fa;
+  --accent-strong: #3b82f6;
+  --accent-glow: rgba(96, 165, 250, 0.25);
+  --accent-soft: rgba(96, 165, 250, 0.13);
+  --accent-contrast: #081224;
+
+  --fav: #fbbf24;
+  --fav-soft: rgba(251, 191, 36, 0.13);
+  --fav-border: rgba(251, 191, 36, 0.34);
+
+  --hl-bg: rgba(96, 165, 250, 0.26);
+  --hl-ink: #eff6ff;
+
+  --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-hover: 0 16px 34px -10px rgba(0, 0, 0, 0.72), 0 0 20px -6px rgba(96, 165, 250, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-modal: 0 28px 68px -16px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(148, 163, 184, 0.18);
+
+  --particle-dot: 148, 163, 184;
+  --particle-line: 96, 165, 250;
+}
+
+/* Theme 2: Modo Claro */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #eef2f8;
+  --bg-grad-1: rgba(37, 99, 235, 0.10);
+  --bg-grad-2: rgba(14, 165, 233, 0.09);
+  --bg-grad-3: rgba(99, 102, 241, 0.05);
+  --surface-header: rgba(244, 247, 252, 0.82);
+  --surface-glass: rgba(255, 255, 255, 0.76);
+  --surface-glass-strong: rgba(255, 255, 255, 0.94);
+  --surface-glass-hover: rgba(255, 255, 255, 0.92);
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --surface-input: rgba(255, 255, 255, 0.92);
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(37, 99, 235, 0.26);
+  --border-focus: #2563eb;
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-glow: rgba(37, 99, 235, 0.18);
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-contrast: #ffffff;
+
+  --fav: #d97706;
+  --fav-soft: rgba(217, 119, 6, 0.11);
+  --fav-border: rgba(217, 119, 6, 0.30);
+
+  --hl-bg: rgba(37, 99, 235, 0.16);
+  --hl-ink: #1e3a8a;
+
+  --shadow-card: 0 6px 20px -8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 16px 32px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(37, 99, 235, 0.18);
+  --shadow-modal: 0 28px 64px -16px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.08);
+
+  --particle-dot: 37, 99, 235;
+  --particle-line: 37, 99, 235;
+}
+
+/* ==========================================================================
+   2. RESET & BASE LAYOUT
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -10%, var(--bg-grad-1), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 8%, var(--bg-grad-2), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 50% 100%, var(--bg-grad-3), transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  padding-bottom: calc(24px + var(--safe-bottom));
+  transition: background-color var(--t-med) var(--ease-out), color var(--t-med) var(--ease-out);
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Antigravity Canvas */
+#antigravity-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   3. STICKY GLASS HEADER & SEARCH BAR (MOBILE FIRST)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface-header);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 12px calc(14px + var(--safe-left));
+  transition: background var(--t-med) var(--ease-out), border-color var(--t-med) var(--ease-out);
+}
+
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  box-shadow: 0 6px 18px -4px var(--accent-glow);
+}
+
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-subtitle {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Header Controls (New Module Button + Theme Switcher) */
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.add-module-btn {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px -5px var(--accent-glow);
+  overflow: hidden;
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+
+.add-module-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.add-module-btn span {
+  display: none;
+}
+
+.add-module-btn:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 480px) {
+  .add-module-btn span {
+    display: inline;
+  }
+}
+
+/* Theme Switcher (3 Modes, >=44px touch targets) */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.theme-btn {
+  position: relative;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+  overflow: hidden;
+}
+
+.theme-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.theme-btn span {
+  display: none;
+}
+
+.theme-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.theme-btn:active {
+  transform: scale(0.94);
+}
+
+/* Search Box */
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--surface-input);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.25);
+  transition: border-color var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+
+.search-wrap:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 4px var(--accent-glow), 0 10px 26px -10px var(--accent-glow);
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-secondary);
+  pointer-events: none;
+  transition: color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+
+.search-wrap:focus-within .search-icon {
+  color: var(--accent);
+  transform: scale(1.06);
+}
+
+#q {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  background: transparent;
+  padding: 12px 52px 12px 44px;
+  font-size: 16px; /* >=16px prevents iOS Safari auto-zoom */
+  font-weight: 500;
+  color: var(--ink-primary);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#q::placeholder {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+/* Hide native search cancel button for consistent custom button */
+#q::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-actions {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kbd-hint {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  margin-right: 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  pointer-events: none;
+}
+
+.clear-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-secondary);
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring), background var(--t-fast), color var(--t-fast);
+  overflow: hidden;
+  position: relative;
+}
+
+.clear-btn.visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.clear-btn:active {
+  transform: scale(0.88);
+  background: var(--surface-subtle);
+}
+
+.clear-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==========================================================================
+   4. MAIN SECTIONS: CATEGORY FILTERS
+   ========================================================================== */
+.main-content {
+  padding: 14px calc(14px + var(--safe-right)) 32px calc(14px + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Category Filter Rail (Horizontally scrollable on mobile via touch) */
+.filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: sectionEnter 480ms var(--ease-out) 60ms both;
+  min-width: 0;
+}
+
+.filter-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 6px;
+  margin: 0 -2px;
+  scrollbar-width: none;
+}
+
+.filter-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-pill {
+  position: relative;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+  overflow: hidden;
+}
+
+.cat-pill svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.cat-pill-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-pill[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 18px -6px var(--accent-glow);
+}
+
+.cat-pill[aria-pressed="true"] .cat-pill-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.cat-pill:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   5. RESULTS LIST & COMPONENT CARDS
+   ========================================================================== */
+#list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+
+.card-item {
+  position: relative;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: cardReveal 360ms var(--ease-out) forwards;
+  animation-delay: var(--stagger, 0ms);
+}
+
+.module-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform var(--t-med) var(--ease-out), border-color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), box-shadow var(--t-med) var(--ease-out);
+  will-change: transform;
+}
+
+.module-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--accent-glow), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+.module-card:active {
+  transform: scale(0.985);
+  border-color: var(--border-strong);
+  background: var(--surface-glass-hover);
+}
+
+.module-card.is-favorite {
+  border-color: var(--fav-border);
+}
+
+.module-card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Prominent List Number + Reference Visual Column */
+.card-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 68px;
+}
+
+.n {
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 6px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+
+.n-prefix {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.n.is-match {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.n.is-match .n-prefix {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.card-thumb {
+  width: 68px;
+  height: 56px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  overflow: hidden;
+  transition: border-color var(--t-fast), transform var(--t-fast);
+}
+
+.card-thumb.is-svg {
+  background:
+    radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(145deg, var(--surface-subtle), var(--accent-soft));
+  padding: 4px;
+}
+
+.card-thumb img.hw-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 7px;
+}
+
+.card-thumb .hw-fallback {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.card-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.t {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.c {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 8px;
+  word-break: break-word;
+  align-self: flex-start;
+}
+
+.c svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.tag-chip {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+/* Favorite Button (44x44 touch target) */
+.fav-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin: -6px -6px -6px 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-spring);
+  overflow: hidden;
+}
+
+.fav-btn svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 280ms var(--ease-spring), fill var(--t-fast);
+}
+
+.fav-btn[aria-pressed="true"] {
+  color: var(--fav);
+}
+
+.fav-btn[aria-pressed="true"] svg {
+  fill: var(--fav);
+}
+
+.fav-btn.pop svg {
+  animation: starPop 380ms var(--ease-spring);
+}
+
+.fav-btn:active {
+  transform: scale(0.88);
+  background: var(--surface-subtle);
+}
+
+mark {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   6. EMPTY STATE
+   ========================================================================== */
+#empty {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 36px 20px;
+  text-align: center;
+  max-width: 520px;
+  margin: 16px auto;
+  box-shadow: var(--shadow-card);
+  animation: sectionEnter 320ms var(--ease-out) both;
+}
+
+#empty[hidden] {
+  display: none;
+}
+
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.empty-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.empty-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.reset-btn {
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px -6px var(--accent-glow);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast);
+}
+
+.reset-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   7. DETAIL MODAL (FADE + SCALE, BLUR BACKDROP, MOBILE ADAPTED)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(2, 6, 16, 0.64);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out), visibility var(--t-med) var(--ease-out);
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-modal);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  transition: transform 300ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -6px var(--accent-glow);
+}
+
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-action-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+
+.icon-action-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-action-btn[aria-pressed="true"] {
+  background: var(--fav-soft);
+  border-color: var(--fav-border);
+  color: var(--fav);
+}
+
+.icon-action-btn[aria-pressed="true"] svg {
+  fill: var(--fav);
+}
+
+.icon-action-btn:active {
+  transform: scale(0.92);
+}
+
+.modal-visual {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0) 0 0 / 14px 14px,
+    linear-gradient(145deg, var(--surface-subtle), var(--accent-soft));
+  border: 1px solid var(--border-subtle);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.modal-visual-num {
+  font-family: var(--font-mono);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-visual-caption {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.modal-visual-svg {
+  width: 174px;
+  height: 130px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+}
+
+.modal-visual-svg.is-svg {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.modal-visual-svg img.hw-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9px;
+}
+
+.modal-visual-svg .hw-fallback {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.modal-visual-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.34));
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.modal-field {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.modal-field-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.modal-field-value.is-empty {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.modal-photo-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.photo-action-btn {
+  position: relative;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 140px;
+  overflow: hidden;
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+
+.photo-action-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.photo-action-btn.is-muted {
+  flex: 0 1 auto;
+  min-width: auto;
+  border-color: var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.photo-action-btn.is-muted svg {
+  color: var(--ink-secondary);
+}
+
+.photo-action-btn:active {
+  transform: scale(0.96);
+}
+
+.photo-action-btn[hidden],
+.icon-action-btn[hidden] {
+  display: none;
+}
+
+.icon-action-btn.is-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.28);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+/* Add Module Form */
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.form-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-input);
+  color: var(--ink-primary);
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.form-input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.form-error {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f87171;
+  margin: 0;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+.photo-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.photo-preview-box {
+  width: 68px;
+  height: 54px;
+  border-radius: 10px;
+  background: var(--surface-input);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+}
+
+.photo-preview-box.has-img {
+  background: #ffffff;
+  padding: 3px;
+}
+
+.photo-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.photo-preview-box svg {
+  width: 22px;
+  height: 22px;
+}
+
+.photo-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-save,
+.btn-cancel {
+  position: relative;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  transition: transform var(--t-fast), background var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.btn-save {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px var(--accent-glow);
+}
+
+.btn-cancel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn-save:active,
+.btn-cancel:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   8. TOAST, RIPPLE & FOOTER
+   ========================================================================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--safe-bottom));
+  z-index: 80;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-modal);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.18;
+  transform: scale(0);
+  pointer-events: none;
+  animation: rippleAnim 520ms var(--ease-out) forwards;
+}
+
+.app-footer {
+  display: none;
+  padding: 10px 24px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.shortcut-list {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.shortcut-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcut-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   9. ANIMATIONS & DESKTOP ENHANCEMENTS (RESPONSIVE BREAKPOINTS)
+   ========================================================================== */
+@keyframes sectionEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes starPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.36) rotate(12deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes rippleAnim {
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+/* Small Tablet / Large Mobile >= 600px */
+@media (min-width: 600px) {
+  .app-header {
+    padding: calc(14px + var(--safe-top)) 20px 14px;
+  }
+
+  .main-content {
+    padding: 18px 20px 36px;
+    gap: 18px;
+  }
+
+  .brand-text h1 {
+    font-size: 18px;
+  }
+
+  .theme-btn {
+    padding: 0 10px;
+  }
+
+  .theme-btn span {
+    display: inline;
+  }
+
+  #list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Tablet >= 768px */
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 15px 16px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .stat-value.is-text {
+    font-size: 15.5px;
+  }
+
+  #q {
+    min-height: 54px;
+    font-size: 16.5px;
+    padding-right: 118px;
+  }
+
+  .kbd-hint {
+    display: inline-flex;
+  }
+
+  .app-footer {
+    display: block;
+  }
+}
+
+/* Desktop >= 1080px */
+@media (min-width: 1080px) {
+  .app-header {
+    padding: 16px 28px 14px;
+  }
+
+  .main-content {
+    padding: 22px 28px 40px;
+    gap: 20px;
+  }
+
+  #list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .module-card {
+    padding: 16px;
+  }
+
+  .filter-track {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 2px;
+  }
+}
+
+/* Pointer-fine hover enhancements (Desktop only, never stuck on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .module-card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-glass-hover);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .module-card:hover::before {
+    opacity: 1;
+  }
+
+  .stat-card.is-interactive:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .cat-pill:hover:not([aria-pressed="true"]) {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+    background: var(--surface-glass-hover);
+  }
+
+  .theme-btn:hover:not([aria-pressed="true"]) {
+    color: var(--ink-primary);
+    background: var(--surface-subtle);
+  }
+
+  .fav-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--fav);
+  }
+
+  .fav-quick-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .clear-btn:hover,
+  .icon-action-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--border-strong);
+  }
+
+  .btn-primary:hover,
+  .reset-btn:hover {
+    box-shadow: 0 12px 26px -6px var(--accent-glow);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--border-focus);
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-item {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="antigravity-canvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <rect x="9" y="9" width="6" height="6"/>
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>¿En qué número de la lista está?</h1>
+            <p class="brand-subtitle">Catálogo de módulos electrónicos Arduino</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" id="open-add-modal-btn" class="add-module-btn" title="Agregar nuevo módulo" aria-label="Agregar nuevo módulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Nuevo</span>
+          </button>
+
+          <div class="theme-switcher" role="group" aria-label="Selector de tema">
+            <button type="button" class="theme-btn" data-theme-set="dark" aria-pressed="false" title="Modo oscuro" aria-label="Modo oscuro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <span>Oscuro</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-set="light" aria-pressed="false" title="Modo claro" aria-label="Modo claro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <span>Claro</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme-set="tech-blue" aria-pressed="true" title="Modo tecnológico azul" aria-label="Modo tecnológico azul">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Azul Tech</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="q" type="search" placeholder="Buscar por nombre, número o código: relay, 19, esp32, hc-05..." autocomplete="off" spellcheck="false" aria-label="Buscar producto">
+        <div class="search-actions">
+          <span class="kbd-hint" aria-hidden="true">Ctrl K</span>
+          <button type="button" id="clear-btn" class="clear-btn" aria-label="Limpiar búsqueda" title="Limpiar búsqueda (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <nav class="filter-section" aria-label="Filtrar por categoría">
+      <div class="filter-track" id="category-bar"></div>
+    </nav>
+
+    <section aria-label="Resultados de componentes">
+      <ul id="list"></ul>
+      <div id="empty" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
+        </div>
+        <p class="empty-title">Sin resultados</p>
+        <p class="empty-desc">No hay coincidencias. Prueba con una sola palabra, por ejemplo «sensor» o «motor», o con el código del módulo.</p>
+        <button type="button" id="reset-filters-btn" class="reset-btn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Restablecer filtros</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="shortcut-list">
+      <span class="shortcut-item"><span class="shortcut-key">Ctrl + K</span> Enfocar buscador</span>
+      <span class="shortcut-item"><span class="shortcut-key">Ctrl + Shift + F</span> Alternar favoritos</span>
+      <span class="shortcut-item"><span class="shortcut-key">Esc</span> Cerrar modal o limpiar búsqueda</span>
+    </div>
+  </footer>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+  <div class="modal-panel" id="modal-panel">
+    <div class="modal-header">
+      <span class="modal-id-pill" id="modal-id-pill">Lista #0</span>
+      <div class="modal-header-actions">
+        <button type="button" class="icon-action-btn is-danger" id="modal-delete-btn" hidden aria-label="Eliminar módulo agregado" title="Eliminar módulo agregado">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button type="button" class="icon-action-btn" id="modal-fav-btn" aria-pressed="false" aria-label="Marcar como favorito" title="Marcar como favorito">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button type="button" class="icon-action-btn" id="modal-close-btn" aria-label="Cerrar ventana" title="Cerrar (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-visual">
+      <div>
+        <div class="modal-visual-caption">Número de lista</div>
+        <div class="modal-visual-num" id="modal-big-num">0</div>
+      </div>
+      <div class="modal-visual-svg" id="modal-schematic" aria-hidden="true"></div>
+    </div>
+
+    <div class="modal-photo-bar">
+      <button type="button" class="photo-action-btn" id="change-photo-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span>Cambiar foto</span>
+      </button>
+      <button type="button" class="photo-action-btn is-muted" id="reset-photo-btn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Restaurar</span>
+      </button>
+      <input type="file" id="photo-file-input" accept="image/*" hidden>
+    </div>
+
+    <h2 class="modal-title" id="modal-title"></h2>
+
+    <div class="modal-field">
+      <span class="modal-field-label">Código / Referencia</span>
+      <span class="modal-field-value" id="modal-code"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Add Module Modal -->
+<div class="modal-backdrop" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title" aria-hidden="true">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <span class="modal-id-pill">Nuevo módulo</span>
+      <button type="button" class="icon-action-btn" id="add-modal-close-btn" aria-label="Cerrar ventana" title="Cerrar (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <h2 class="modal-title" id="add-modal-title">Agregar producto al catálogo</h2>
+
+    <form class="modal-form" id="add-module-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="new-num">Número *</label>
+          <input class="form-input" id="new-num" type="number" min="0" step="1" required placeholder="148">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-code">Código / Referencia</label>
+          <input class="form-input" id="new-code" type="text" placeholder="Ej. AJ-DHT22" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="new-name">Nombre del módulo *</label>
+        <input class="form-input" id="new-name" type="text" required placeholder="Ej. Sensor de humedad y temperatura DHT22" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">Foto del producto (opcional)</span>
+        <div class="photo-picker">
+          <div class="photo-preview-box" id="add-photo-preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <div class="photo-picker-actions">
+            <button type="button" class="photo-action-btn" id="add-photo-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Elegir foto</span>
+            </button>
+            <button type="button" class="photo-action-btn is-muted" id="add-photo-clear-btn" hidden>Quitar</button>
+            <input type="file" id="add-photo-input" accept="image/*" hidden>
+          </div>
+        </div>
+      </div>
+
+      <p class="form-error" id="add-form-error" hidden></p>
+
+      <div class="modal-form-actions">
+        <button type="button" class="btn-cancel" id="add-cancel-btn">Cancelar</button>
+        <button type="submit" class="btn-save">Guardar módulo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-text"></span>
+</div>
+
+<script src="img/manifest.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+     1. ORIGINAL DATA (100% PRESERVED VERBATIM - DO NOT ALTER)
+     ======================================================================== */
+  const D = `0|Módulo sensor de luz LDR (fotoresistencia)|KZY-3105-1 AJ-PR-3PIN
+1|Módulo sensor de nivel de agua|KZY-8041 AJ-ARD-WS10
+2|Módulo GPS NEO 6M|KZY-3552
+3|Sensor acelerómetro/giroscopio MPU6050|KZY-8033
+4|Módulo de audio Bluetooth con salida jack 3.5 mm|AJ-XY-BT-MINI KZY-6254
+5|Regulador de voltaje Step Down DC-DC reductor LM2596|KZY-LM2596 AJ-LM2596
+6|Sensor de frecuencia cardiaca, corazón|MOD-PRESS-CARD
+7|Módulo de carga y descarga dual USB y tipo C 5V 2A|KZY-0159
+9|Shield LCD 16x2|KZY-LCD1602
+10|Sensor ultrasonido 4 pines 5V (HC-SR04)|AJ-SR04 KZY-3261
+11|Sensor PIR de movimiento|AJ-ME003 KZY-3271
+12|Módulo placa STM32|MOD-STM32F-BOARD
+13|Módulo relay 2 canales 5V-10A|AJ-MR-X2 KZY-3012
+14|Módulo relay 1 canal 5V-10A|AJ-MR-X1 KZY-3031
+15|Módulo relay 4 canales 5V|KZY-3013-2 AJ-MR-X4
+16|Amplificador de audio 3W 5V estéreo PAM8403|AJ-MA3W KZY-3939
+17|Amplificador de audio 10W PAM8610|KZY-3940 AJ-PAM8610
+18|Módulo joystick XY doble eje con pulsador KY-023|AJ-JOYSTICK
+19|Módulo puente H para motores L298N|AJ-L298N
+20|Módulo de gas MQ2, MQ3, MQ4, MQ5, MQ6, MQ7, MQ135|AJ-MQ2 AJ-MQ3 AJ-MQ4 KZY-MQ5 AJ-MQ6 AJ-MQ7 KZY-MQ135
+21|Amplificador de audio PAM8610 con potenciómetro|MOD-PAM8610-POT
+22|Sensor de temperatura digital DS18B20 con cable|AJ-DS18B20-CABLE
+23|Módulo Bluetooth HC-05 (maestro-esclavo) y HC-06 (esclavo)|AJ-HC05 AJ-HC06
+24|Mini boya de agua|
+25|Adaptador convertidor PL2303/RS232 USB a TTL|AR-PL2303
+26|Sensor infrarrojo TCRT5000, seguidor de línea KY-033, evitación de obstáculos IR|KZY-3064 KZY-3514 AJ-BSM030
+27|Módulo sensor láser KY008|AJ-KY008
+28|Módulo reloj tiempo real RTC DS1302|KZY-3390 AJ-DS1302
+29|Voltímetro digital 0-100VDC|KZY-4092-3
+31|Módulo WiFi ESP8266-01 microcontrolador|AJ-ESP8266-PCB
+32|Módulo I2C para LCD|
+33|Elevador de voltaje DC-DC entrada 10-32V, salida 12-35V, 10A 150W|KZY-8020
+34|Módulo radiofrecuencia RF433|MOD-433MHZ-RF
+35|Sensor de golpe/choque/impacto KY-031|KZY-0157
+36|Módulo elevador VC3843|
+37|Shield de expansión para Arduino Nano 3.0|KZY-8031 AJ-ARD-DK003
+38|Elevador de voltaje DC-DC XL6009, entrada 5-32V, salida 7-35V 2.5A|KZY-XL6009
+39|Módulo grabador de voz|KZY-3164
+40|Fuente para protoboard MB102 3.3V/5V USB|KZY-0067F
+41|Amplificador XL-P40N estéreo|
+42|Módulo controlador matriz de LED MAX7219|AJ-MAX7219-PCB
+43|Detector de temperatura MAX31865 RTD PT100 a PT1000|KZY-8023
+44|Sensor de humedad y temperatura DHT11|AJ-DHT11 KZY-8043
+45|Celda Peltier TEC1-12715|KZY-12715
+46|Sensor de obstáculos IR-08H|
+47|Motor paso a paso 5V 28BYJ-48 + driver ULN2003|AJ-ULN2003
+48|Voltímetro / amperímetro digital 0-100VDC / 10A|KZY-4092-3-A
+49|Elevador de voltaje step up 0.9-5V con salida USB|SUP-5VUSB
+50|Shield protoboard 170 puntos para Arduino Uno|HW086
+51|Sensor de detección UV ultravioleta|KZY-8030
+52|Sensor de lluvia YL83 para Arduino|KZY-3435 AJ-FC37
+53|Amplificador estéreo 3W+3W 5V con potenciómetro PAM8403|AJ-PAM8403-P
+54|Módulo relay 6 canales y 8 canales 5V-10A|AJ-MR-X6 AJ-MR-X8
+55|Sensor de flujo de agua|
+56|Electroválvula solenoide|
+57|Temporizador relay digital programable|AJ-MODULE-521
+58|Sensor de velocidad IR con comparador LM393|KZY-3276-1
+59|Motor L9110 con hélice|
+60|Sensor de sonido HD KY038|AK-KY038
+61|Sensor de color TCS3200 GY31 HW531 TCS230|AJ-TCS3200-PCB
+62|Sensor de presión barométrica BMP180/280|AJ-BMP180
+63|Módulo regulador 5A reductor XL4015|AJ-XL4015
+64|Sensor de flama infrarrojo KY026|AJ-KY026
+65|Módulo relay 1 canal 12V|AJ-SRD12-X1PCB
+66|Sensor de vibración SW420|AJ-SW420 KZY-3665
+67|Módulo cargador con protección para batería tipo C TP4056|AJ-TP4056-C KZY-TP4056-PROT-03
+68|Módulo de expansión de terminales para Arduino Nano V3|AJ-NANO-V
+69|Driver de motor A4988, driver TB6612FNG, DRV8825 pasos 1.2A|A4988 AJ-TB6612FNG-PCB
+70|Módulo conversor USB a TTL serial|AJ-USB-TTL232R
+71|Módulo lector de tarjeta micro SD/Arduino|DOWAL-040
+72|Micro motor DC N20 6V/100RPM, 6V/300RPM, 12V/1000RPM|KZY-0130-100RPM KZY-0130-300RPM KZY-0130-1000RPM
+73|PCA9685 chip controlador PWM (servos)|pca9685
+74|Sensor seguidor de línea QTR-8A|qtm-8a
+75|Módulo de radiofrecuencia NRF24L01 + antena|KZY-NRF24L01
+76|Módulo de carga TP18650-LCD|tp18650-lcd
+77|Módulo convertidor bidireccional de nivel 4CN/8CN|MOD-IIC-4CN
+78|Sensor de pulso de ritmo cardiaco MAX30102|max30102
+79|Módulo W1209 control switch de temperatura (termostato)|DOWAL-063
+80|Elevador de voltaje DC-DC XL6009, entrada 5-32V, salida 7-35V 2.5A|KZY-XL6009
+81|Motor síncrono AC 220-240V 50/60Hz 4W 5-6 R/MIN|KZY-8028
+82|Módulo joystick shield / placa de extensión analógico V2.4 azul|DOWAL-203
+83|Display matricial 8x8 con Arduino SPI y MAX7219|max7219
+84|Módulo relay 2CH 12V|KZY-8004
+85|Placa de desarrollo ESP32 WiFi + Bluetooth (38 pines)|AJ-ESP32 KZY-ESP32
+86|Módulo de expansión ESP32|
+87|Convertidor TTL-RS485|
+88|Sensor de campo magnético efecto Hall KY003|KZY-3433 AJ-KY003
+90|Sensor magnético|
+91|Módulo pantalla OLED|
+92|Mini voltímetro 0-30V|
+93|Módulo cámara para Arduino OV7670|MOD-OV7670
+94|Módulo de expansión para LCD I2C PCF8574|KZY-3450
+95|Módulo Ethernet para Arduino ENC28J60|MOD-ENC28J60
+96|Kit de control remoto PT2272-44|
+97|Shield L293D driver para 4 motores|
+98|Módulo cargador de batería 4 celdas 14.4V|
+99|Sensor de luz GYML8511|
+100|MC31 switch magnético para viento|
+102|Módulo cargador de batería BMS|
+103|Módulo Raspberry Pi Pico|
+105|Módulo preamplificador de audio LM386|
+106|Módulo buzzer activo|
+108|Módulo sensor de voltaje FZ0430|
+109|Módulo interruptor táctil capacitivo TTP223B|KZY-8079 AJ-TTP223B
+110|Módulo I2C para LCD pantalla|
+111|Sensor capacitivo de humedad del suelo V1.2|AJ-HW-390
+112|Módulo convertidor USB-RS485|
+113|Amplificador de potencia digital estéreo 60W (30W+30W) TPA3110|AJ-TPA3110 KZY-TPA3110-02
+114|Módulo RFID RC522 13.56 MHz|AJ-RC522
+115|Sensor de señal muscular EMG AD8232 (pulso, corazón)|KZY-EMG-AD8232
+116|Módulo semáforo LED para Arduino|AJ-F236 KZY-9521
+117|Módulo NE555 generador de impulsos|AJ-NE555-1
+118|Módulo sensor de corriente 20A ACS712|AJ-ACS712-20PCB
+119|Módulo receptor infrarrojo KY022|AJ-KY022 KZY-3272
+120|Mini sensor PIR de movimiento|AJ-HC-SR505
+121|Módulo ESP32 CAM-MB Micro USB|KZY-3945
+122|Módulo micrófono con amplificador MAX4466|KZY-MAX4466
+123|Sensor de temperatura infrarrojo MLX90614|KZY-3256
+124|Módulo control de velocidad PWM 3V-35V|AJ-ZX-004
+125|Módulo LM317 regulador variable de voltaje|AJ-LM317T-PCB
+127|Celda de carga 3 kg + módulo transmisor HX711 (peso)|KZY-3480
+128|Teclado matriz 4x4 para Arduino|KZY-7561T AJ-BSM004
+129|Módulo amplificador 12V (2x100W) Bluetooth|AJ-TPA3116D
+130|Sensor reed switch módulo|
+131|Sensor magnético módulo HW-484|
+132|Elevador de voltaje MT3608|
+133|Módulo BMS 4S/4S4ATC|
+134|Controlador de velocidad de motor PWM 1203B|
+135|Soporte de servomotor SG90|
+136|Módulo carga de panel CN3971|
+137|Módulo vibración|
+139|Sensor analógico de pureza de agua|
+143|Módulo convertidor reductor RUIZHI 24V/12V a 5V 5A con salida USB, carga rápida|
+144|Sensor de fuerza FSR402|
+146|Módulo sensor de temperatura LM35|
+147|Módulo regulador de voltaje multisalida|`.split('\n').map(l => {
+    const [n, t, c] = l.split('|');
+    return { n: +n, t, c: c || '' };
+  });
+
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  /* ========================================================================
+     2. CATEGORIES & SVG ICONS (LUCIDE GEOMETRIC STYLE - ZERO EMOJIS)
+     ======================================================================== */
+  const CATEGORIES = [
+    {
+      id: 'todos',
+      label: 'Todos',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
+    },
+    {
+      id: 'sensores',
+      label: 'Sensores',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>'
+    },
+    {
+      id: 'comunicacion',
+      label: 'Comunicación',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>'
+    },
+    {
+      id: 'motores',
+      label: 'Motores y controladores',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'
+    },
+    {
+      id: 'pantallas',
+      label: 'Pantallas y displays',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+    },
+    {
+      id: 'alimentacion',
+      label: 'Alimentación y voltaje',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    },
+    {
+      id: 'audio',
+      label: 'Audio',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+    },
+    {
+      id: 'otros',
+      label: 'Otros módulos',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>'
+    }
+  ];
+
+  const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+  const CAT_RULES = [
+    {
+      id: 'sensores',
+      re: /\b(sensor|ldr|fotoresistencia|mpu6050|acelerometro|giroscopio|ultrasonido|sr04|pir|mq\d+|ds18b20|tcrt5000|ky-?033|ky-?008|ky-?031|ky-?026|ky-?038|ky-?003|max31865|rtd|pt100|dht11|ir-08h|uv|ultravioleta|lluvia|yl83|flujo de agua|lm393|tcs3200|bmp180|sw420|qtr-8a|max30102|emg|ad8232|acs712|mlx90614|hx711|celda de carga|reed switch|hw-484|fsr402|lm35|boya de agua|vibracion|pureza de agua|humedad|temperatura|magnetico|flama|sonido|fuerza|pulso|cardiaca|fz0430|gyml8511|detector de temperatura)\b/
+    },
+    {
+      id: 'comunicacion',
+      re: /\b(bluetooth|hc-05|hc-06|bt-mini|wifi|esp8266|esp32|gps|neo 6m|rf433|radiofrecuencia|nrf24l01|rs232|rs485|pl2303|usb a ttl|ttl|i2c|iic|ethernet|enc28j60|rfid|rc522|control remoto|pt2272|receptor infrarrojo|ky022)\b/
+    },
+    {
+      id: 'motores',
+      re: /\b(motor|motores|servomotor|servo|servos|puente h|l298n|l293d|uln2003|a4988|tb6612fng|drv8825|l9110|pca9685|pwm|control de velocidad|controlador de velocidad|relay|electrovalvula|solenoide|driver|sg90)\b/
+    },
+    {
+      id: 'pantallas',
+      re: /\b(lcd|oled|display|pantalla|matriz de led|matricial|max7219|semaforo led)\b/
+    },
+    {
+      id: 'alimentacion',
+      re: /\b(voltaje|regulador|step down|step up|elevador|reductor|lm2596|lm317|xl6009|xl4015|mt3608|vc3843|cargador|carga y descarga|carga tp18650|carga de panel|carga rapida|bateria|tp4056|tp18650|bms|cn3971|fuente|mb102|voltimetro|amperimetro|corriente|peltier|convertidor bidireccional de nivel|ruizhi)\b/
+    },
+    {
+      id: 'audio',
+      re: /\b(audio|amplificador|pam8403|pam8610|xl-p40n|lm386|tpa3110|tpa3116|voz|microfono|max4466|buzzer|sonido)\b/
+    }
+  ];
+
+  // Precompute search keys & categories strictly from existing text
+  function enrichModule(d) {
+    const combined = norm(d.t + ' ' + (d.c || ''));
+    d.k = combined.replace(/[-_]/g, '');
+    d.numStr = String(d.n);
+    const cats = [];
+    for (const rule of CAT_RULES) {
+      if (rule.re.test(combined)) cats.push(rule.id);
+    }
+    if (!cats.length) cats.push('otros');
+    d.cats = cats;
+    return d;
+  }
+
+  D.forEach(enrichModule);
+  const MODULE_BY_ID = new Map(D.map(d => [d.n, d]));
+
+  /* ========================================================================
+     2B. HARDWARE VISUAL REFERENCE ILLUSTRATIONS (100% INLINE SVG)
+     ======================================================================== */
+  const HW_CACHE = new Map();
+
+  function svgWrap(inner) {
+    return `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">${inner}</svg>`;
+  }
+
+  function pcbBase(fill, x = 14, y = 14, w = 92, h = 62, rx = 6) {
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>
+      <circle cx="${x + 6}" cy="${y + 6}" r="2.2" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+      <circle cx="${x + w - 6}" cy="${y + 6}" r="2.2" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+      <circle cx="${x + 6}" cy="${y + h - 6}" r="2.2" fill="#0f172a" stroke="#facc15" stroke-width="1"/>
+      <circle cx="${x + w - 6}" cy="${y + h - 6}" r="2.2" fill="#0f172a" stroke="#facc15" stroke-width="1"/>`;
+  }
+
+  function pinRow(x, y, count, step = 6, vertical = false) {
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const px = vertical ? x : x + i * step;
+      const py = vertical ? y + i * step : y;
+      out += `<rect x="${px}" y="${py}" width="${vertical ? 8 : 3}" height="${vertical ? 3 : 8}" rx="0.8" fill="#facc15"/>`;
+    }
+    return out;
+  }
+
+  function renderRelaySVG(ch) {
+    const count = ch >= 6 ? 4 : ch;
+    const rw = count === 1 ? 34 : count === 2 ? 26 : 16;
+    const gap = count === 1 ? 0 : count === 2 ? 8 : 4;
+    const totalW = count * rw + (count - 1) * gap;
+    const startX = (120 - totalW) / 2;
+    let cubes = '';
+    let terms = '';
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * (rw + gap);
+      cubes += `<rect x="${x}" y="22" width="${rw}" height="34" rx="3" fill="#0284c7" stroke="#38bdf8" stroke-width="1"/>
+        <rect x="${x + 3}" y="26" width="${rw - 6}" height="4" rx="1" fill="#e0f2fe" fill-opacity="0.55"/>
+        <rect x="${x + 3}" y="34" width="${rw - 8}" height="2.5" rx="1" fill="#bae6fd" fill-opacity="0.4"/>`;
+      terms += `<rect x="${x + 1}" y="60" width="${rw - 2}" height="10" rx="2" fill="#16a34a" stroke="#0f172a" stroke-width="0.8"/>
+        <circle cx="${x + rw * 0.3}" cy="65" r="1.8" fill="#cbd5e1"/>
+        <circle cx="${x + rw * 0.7}" cy="65" r="1.8" fill="#cbd5e1"/>`;
+    }
+    return svgWrap(pcbBase('#1e3a8a', 10, 14, 100, 62, 6) + cubes + terms + pinRow(46, 6, 4, 7, false));
+  }
+
+  function getHardwareSVG(d) {
+    if (HW_CACHE.has(d.n)) return HW_CACHE.get(d.n);
+    const s = norm(d.t + ' ' + d.c);
+    let svg = '';
+
+    if (/ultrasonido|sr04/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 12, 16, 96, 54, 6) +
+        `<circle cx="38" cy="43" r="17" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+         <circle cx="38" cy="43" r="11" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+         <circle cx="38" cy="43" r="4" fill="#94a3b8"/>
+         <circle cx="82" cy="43" r="17" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+         <circle cx="82" cy="43" r="11" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+         <circle cx="82" cy="43" r="4" fill="#94a3b8"/>
+         <rect x="56" y="23" width="8" height="14" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>` +
+        pinRow(48, 70, 4, 7, false)
+      );
+    } else if (/relay/.test(s)) {
+      const ch = /6 canales|8 canales/.test(s) ? 6 : /4 canales/.test(s) ? 4 : /2 canales|2ch/.test(s) ? 2 : 1;
+      svg = renderRelaySVG(ch);
+    } else if (/esp32.*cam/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1e293b', 22, 12, 76, 66, 5) +
+        `<rect x="38" y="18" width="44" height="36" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+         <circle cx="60" cy="36" r="13" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+         <circle cx="60" cy="36" r="7" fill="#020617" stroke="#38bdf8" stroke-width="1.4"/>
+         <circle cx="57" cy="33" r="2.2" fill="#38bdf8" fill-opacity="0.7"/>
+         <rect x="48" y="68" width="24" height="10" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>` +
+        pinRow(14, 22, 6, 8, true) + pinRow(98, 22, 6, 8, true)
+      );
+    } else if (/esp32/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1e293b', 16, 16, 88, 58, 5) +
+        `<rect x="26" y="24" width="38" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+         <rect x="32" y="34" width="26" height="4" rx="1" fill="#475569"/>
+         <rect x="32" y="42" width="18" height="3" rx="1" fill="#64748b"/>
+         <path d="M72 28h18v6H76v6h14v6H76v6h14v6H72" fill="none" stroke="#eab308" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+         <rect x="8" y="36" width="10" height="18" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>` +
+        pinRow(24, 9, 10, 7, false) + pinRow(24, 73, 10, 7, false)
+      );
+    } else if (/esp8266/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 26, 12, 68, 66, 4) +
+        `<path d="M36 22h48v5H42v5h42v5H42v5h42" fill="none" stroke="#eab308" stroke-width="2" stroke-linecap="round"/>
+         <rect x="46" y="46" width="18" height="18" rx="2" fill="#334155" stroke="#64748b" stroke-width="1"/>
+         <circle cx="76" cy="54" r="3" fill="#38bdf8"/>` +
+        pinRow(42, 76, 4, 9, false)
+      );
+    } else if (/stm32|raspberry pi pico/.test(s)) {
+      const isPico = /pico/.test(s);
+      svg = svgWrap(
+        pcbBase(isPico ? '#15803d' : '#1d4ed8', 14, 18, 92, 54, 5) +
+        `<rect x="46" y="31" width="28" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+         <circle cx="51" cy="36" r="1.6" fill="#cbd5e1"/>
+         <rect x="8" y="36" width="10" height="18" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+         <rect x="84" y="36" width="10" height="18" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>` +
+        pinRow(22, 11, 11, 7, false) + pinRow(22, 71, 11, 7, false)
+      );
+    } else if (/bluetooth|hc-05|hc-06/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 18, 16, 84, 58, 5) +
+        `<rect x="28" y="22" width="54" height="46" rx="3" fill="#15803d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1"/>
+         <rect x="36" y="30" width="22" height="28" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+         <path d="M64 30h12v5H67v5h9v5H67v5h9" fill="none" stroke="#facc15" stroke-width="2"/>
+         <circle cx="92" cy="34" r="3" fill="#38bdf8"/>` +
+        pinRow(8, 28, 5, 7, true)
+      );
+    } else if (/gps|neo 6m/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 14, 16, 56, 58, 5) +
+        `<rect x="22" y="24" width="40" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+         <circle cx="42" cy="45" r="8" fill="#94a3b8"/>
+         <path d="M70 45h10" stroke="#94a3b8" stroke-width="2.5"/>
+         <rect x="78" y="24" width="32" height="42" rx="4" fill="#d97706" stroke="#fde68a" stroke-width="1.4"/>
+         <circle cx="94" cy="45" r="3.5" fill="#cbd5e1"/>`
+      );
+    } else if (/rfid|rc522/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 16, 12, 88, 66, 6) +
+        `<rect x="26" y="20" width="46" height="50" rx="5" fill="none" stroke="#facc15" stroke-width="2.2"/>
+         <rect x="32" y="26" width="34" height="38" rx="3" fill="none" stroke="#facc15" stroke-width="1.6" stroke-opacity="0.8"/>
+         <rect x="38" y="32" width="22" height="26" rx="2" fill="none" stroke="#facc15" stroke-width="1.3" stroke-opacity="0.6"/>
+         <rect x="78" y="35" width="16" height="20" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>` +
+        pinRow(102, 24, 6, 7, true)
+      );
+    } else if (/ethernet|enc28j60/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 14, 16, 92, 58, 5) +
+        `<rect x="18" y="24" width="38" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+         <rect x="23" y="30" width="24" height="30" rx="2" fill="#334155"/>
+         <rect x="24" y="25" width="7" height="4" rx="1" fill="#22c55e"/>
+         <rect x="44" y="25" width="7" height="4" rx="1" fill="#facc15"/>
+         <rect x="66" y="32" width="22" height="26" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>` +
+        pinRow(98, 28, 5, 7, true)
+      );
+    } else if (/rf433|nrf24l01|control remoto|pt2272/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 14, 24, 72, 46, 5) +
+        `<rect x="26" y="34" width="22" height="24" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+         <rect x="56" y="38" width="14" height="16" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+         <rect x="86" y="42" width="10" height="10" rx="1" fill="#eab308"/>
+         <rect x="94" y="14" width="8" height="44" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+         <path d="M84 18a12 12 0 0 0-8 10M78 13a18 18 0 0 0-10 15" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>`
+      );
+    } else if (/usb a ttl|pl2303|rs485|rs232/.test(s)) {
+      svg = svgWrap(
+        `<rect x="10" y="30" width="24" height="30" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.4"/>
+         <rect x="15" y="36" width="6" height="6" fill="#334155"/><rect x="15" y="48" width="6" height="6" fill="#334155"/>` +
+        pcbBase('#1d4ed8', 32, 22, 66, 46, 5) +
+        `<rect x="46" y="33" width="24" height="24" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+         <circle cx="82" cy="36" r="3" fill="#22c55e"/><circle cx="82" cy="54" r="3" fill="#ef4444"/>` +
+        pinRow(98, 30, 5, 7, true)
+      );
+    } else if (/shield lcd|lcd 16x2/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 10, 12, 100, 66, 5) +
+        `<rect x="16" y="18" width="88" height="36" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+         <rect x="21" y="23" width="78" height="26" rx="2" fill="#15803d"/>
+         <rect x="26" y="28" width="68" height="5" rx="1" fill="#bbf7d0" fill-opacity="0.75"/>
+         <rect x="26" y="38" width="52" height="5" rx="1" fill="#bbf7d0" fill-opacity="0.55"/>
+         <circle cx="28" cy="64" r="4" fill="#cbd5e1"/><circle cx="44" cy="64" r="4" fill="#cbd5e1"/>
+         <circle cx="60" cy="64" r="4" fill="#cbd5e1"/><circle cx="76" cy="64" r="4" fill="#cbd5e1"/>
+         <circle cx="92" cy="64" r="4" fill="#38bdf8"/>`
+      );
+    } else if (/i2c.*lcd|lcd.*i2c|pcf8574/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 14, 22, 92, 46, 5) +
+        `<rect x="24" y="30" width="28" height="28" rx="3" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>
+         <circle cx="38" cy="44" r="7" fill="#cbd5e1"/><path d="M34 44h8M38 40v8" stroke="#334155" stroke-width="1.6"/>
+         <rect x="64" y="32" width="26" height="24" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>` +
+        pinRow(22, 14, 12, 6.5, false) + pinRow(6, 32, 4, 6, true)
+      );
+    } else if (/oled/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1e3a8a', 22, 12, 76, 66, 5) +
+        `<rect x="28" y="24" width="64" height="46" rx="3" fill="#020617" stroke="#475569" stroke-width="1.4"/>
+         <rect x="33" y="29" width="54" height="9" rx="1" fill="#facc15" fill-opacity="0.85"/>
+         <path d="M35 55 L45 45 L55 58 L65 42 L75 52 L85 46" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+        pinRow(45, 14, 4, 9, false)
+      );
+    } else if (/matriz de led|matricial|max7219/.test(s)) {
+      let dots = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const lit = (r === c || r + c === 4 || r === 2 || c === 2);
+          dots += `<circle cx="${38 + c * 11}" cy="${23 + r * 11}" r="3.6" fill="${lit ? '#ef4444' : '#334155'}"/>`;
+        }
+      }
+      svg = svgWrap(
+        pcbBase('#15803d', 24, 10, 72, 70, 5) +
+        `<rect x="30" y="15" width="60" height="60" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>` + dots
+      );
+    } else if (/semaforo/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 36, 8, 48, 74, 8) +
+        `<circle cx="60" cy="24" r="9" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"/>
+         <circle cx="60" cy="45" r="9" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+         <circle cx="60" cy="66" r="9" fill="#22c55e" stroke="#86efac" stroke-width="1.5"/>`
+      );
+    } else if (/l298n/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#b91c1c', 16, 12, 88, 66, 5) +
+        `<rect x="36" y="18" width="48" height="28" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+         <path d="M44 18v28M52 18v28M60 18v28M68 18v28M76 18v28" stroke="#334155" stroke-width="2"/>
+         <rect x="20" y="54" width="22" height="18" rx="2" fill="#2563eb"/><rect x="78" y="54" width="22" height="18" rx="2" fill="#2563eb"/>
+         <rect x="47" y="56" width="26" height="16" rx="2" fill="#2563eb"/>
+         <circle cx="31" cy="63" r="3" fill="#cbd5e1"/><circle cx="89" cy="63" r="3" fill="#cbd5e1"/>`
+      );
+    } else if (/paso a paso|28byj|uln2003/.test(s)) {
+      svg = svgWrap(
+        `<circle cx="44" cy="46" r="24" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+         <circle cx="44" cy="46" r="10" fill="#94a3b8" stroke="#475569" stroke-width="1.4"/>
+         <circle cx="44" cy="46" r="4" fill="#eab308"/>
+         <rect x="14" y="42" width="10" height="8" rx="2" fill="#94a3b8"/>
+         <rect x="64" y="42" width="10" height="8" rx="2" fill="#94a3b8"/>` +
+        pcbBase('#1d4ed8', 74, 20, 36, 50, 4) +
+        `<rect x="82" y="30" width="18" height="26" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>`
+      );
+    } else if (/helice|l9110/.test(s)) {
+      svg = svgWrap(
+        `<circle cx="42" cy="45" r="26" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+         <ellipse cx="42" cy="27" rx="6" ry="14" fill="#ef4444"/><ellipse cx="42" cy="63" rx="6" ry="14" fill="#ef4444"/>
+         <ellipse cx="24" cy="45" rx="14" ry="6" fill="#ef4444"/><ellipse cx="60" cy="45" rx="14" ry="6" fill="#ef4444"/>
+         <circle cx="42" cy="45" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>` +
+        pcbBase('#1d4ed8', 74, 24, 34, 42, 4)
+      );
+    } else if (/motor/.test(s) && !/driver|shield|controlador|servomotor/.test(s)) {
+      svg = svgWrap(
+        `<rect x="24" y="26" width="54" height="38" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+         <rect x="76" y="31" width="16" height="28" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.4"/>
+         <rect x="92" y="41" width="18" height="8" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+         <rect x="14" y="36" width="10" height="18" rx="2" fill="#334155"/>`
+      );
+    } else if (/soporte.*servo|sg90/.test(s)) {
+      svg = svgWrap(
+        `<rect x="26" y="20" width="68" height="50" rx="6" fill="none" stroke="#38bdf8" stroke-width="4"/>
+         <rect x="38" y="30" width="44" height="30" rx="3" fill="#0284c7" fill-opacity="0.35" stroke="#93c5fd" stroke-width="1.5"/>
+         <circle cx="32" cy="26" r="2.5" fill="#cbd5e1"/><circle cx="88" cy="26" r="2.5" fill="#cbd5e1"/>
+         <circle cx="32" cy="64" r="2.5" fill="#cbd5e1"/><circle cx="88" cy="64" r="2.5" fill="#cbd5e1"/>`
+      );
+    } else if (/driver|pca9685|pwm|l293d/.test(s)) {
+      svg = svgWrap(
+        pcbBase(/a4988|drv8825/.test(s) ? '#9333ea' : '#1d4ed8', 14, 16, 92, 58, 5) +
+        `<rect x="36" y="28" width="28" height="30" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+         <circle cx="84" cy="43" r="11" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+         <line x1="84" y1="43" x2="84" y2="33" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>` +
+        pinRow(22, 74, 8, 7, false)
+      );
+    } else if (/voltimetro|amperimetro/.test(s)) {
+      svg = svgWrap(
+        `<rect x="14" y="18" width="92" height="54" rx="7" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+         <rect x="22" y="26" width="76" height="38" rx="4" fill="#18181b" stroke="#334155" stroke-width="1"/>
+         <text x="60" y="53" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#ef4444">12.6V</text>`
+      );
+    } else if (/mb102|protoboard/.test(s) && /fuente/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 14, 16, 92, 58, 5) +
+        `<rect x="18" y="26" width="22" height="22" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+         <circle cx="29" cy="37" r="5" fill="#020617"/>
+         <rect x="78" y="24" width="22" height="26" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+         <rect x="48" y="52" width="12" height="12" rx="2" fill="#facc15"/><rect x="64" y="52" width="12" height="12" rx="2" fill="#22c55e"/>`
+      );
+    } else if (/peltier/.test(s)) {
+      svg = svgWrap(
+        `<rect x="28" y="12" width="64" height="64" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+         <text x="60" y="48" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#334155">TEC1</text>
+         <path d="M92 34 C106 34, 104 20, 114 20" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+         <path d="M92 54 C106 54, 104 68, 114 68" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>`
+      );
+    } else if (/cargador|tp4056|tp18650|bms|cn3971|carga y descarga/.test(s)) {
+      svg = svgWrap(
+        pcbBase(/bms/.test(s) ? '#15803d' : '#1d4ed8', 14, 18, 92, 54, 5) +
+        `<rect x="8" y="34" width="14" height="22" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+         <rect x="34" y="28" width="38" height="34" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+         <path d="M55 34 L47 46 H54 L51 56 L61 43 H54 Z" fill="#facc15"/>
+         <circle cx="86" cy="35" r="3.5" fill="#ef4444"/><circle cx="86" cy="55" r="3.5" fill="#22c55e"/>`
+      );
+    } else if (/voltaje|regulador|step down|step up|elevador|reductor|lm2596|xl6009|xl4015|mt3608|lm317|vc3843|ruizhi/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 12, 16, 96, 58, 5) +
+        `<rect x="22" y="26" width="26" height="26" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+         <circle cx="35" cy="39" r="8" fill="#1e293b" stroke="#d97706" stroke-width="2.5"/>
+         <circle cx="62" cy="34" r="9" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+         <circle cx="62" cy="58" r="9" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+         <rect x="80" y="28" width="18" height="34" rx="2" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+         <circle cx="89" cy="36" r="3.5" fill="#facc15"/>`
+      );
+    } else if (/gas|mq\d/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 16, 16, 88, 58, 5) +
+        `<circle cx="48" cy="45" r="22" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+         <circle cx="48" cy="45" r="16" fill="#475569" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="3 2"/>
+         <circle cx="48" cy="45" r="9" fill="#94a3b8"/>
+         <rect x="78" y="34" width="16" height="22" rx="2" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>
+         <circle cx="86" cy="45" r="3.5" fill="#facc15"/>` +
+        pinRow(104, 32, 4, 7, true)
+      );
+    } else if (/pir/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#15803d', 18, 14, 84, 62, 5) +
+        `<circle cx="60" cy="45" r="25" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+         <circle cx="60" cy="45" r="17" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+         <circle cx="60" cy="45" r="9" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+         <path d="M60 20v50M35 45h50M42 27l36 36M78 27L42 63" stroke="#e2e8f0" stroke-width="1"/>`
+      );
+    } else if (/dht11/.test(s)) {
+      let grid = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          grid += `<rect x="${42 + c * 10}" y="${28 + r * 11}" width="6" height="7" rx="1" fill="#0369a1"/>`;
+        }
+      }
+      svg = svgWrap(
+        `<rect x="34" y="18" width="52" height="48" rx="5" fill="#0ea5e9" stroke="#7dd3fc" stroke-width="1.6"/>` +
+        grid + pinRow(46, 66, 4, 8, false)
+      );
+    } else if (/agua|lluvia|suelo|yl83|boya/.test(s)) {
+      let traces = '';
+      for (let i = 0; i < 6; i++) {
+        traces += `<rect x="${26 + i * 11}" y="22" width="5" height="46" rx="2" fill="#facc15"/>`;
+      }
+      svg = svgWrap(
+        pcbBase(/suelo/.test(s) ? '#0f172a' : '#b91c1c', 18, 12, 84, 66, 6) +
+        traces + `<circle cx="90" cy="24" r="3" fill="#38bdf8"/>`
+      );
+    } else if (/infrarrojo|tcrt5000|obstaculos|flama|qtr-8a|velocidad ir|ky022/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 16, 18, 88, 54, 5) +
+        `<circle cx="34" cy="36" r="8" fill="#020617" stroke="#64748b" stroke-width="1.6"/>
+         <circle cx="34" cy="54" r="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6"/>
+         <rect x="54" y="34" width="18" height="22" rx="2" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>
+         <circle cx="63" cy="45" r="4" fill="#facc15"/>
+         <rect x="80" y="36" width="14" height="18" rx="2" fill="#0f172a"/>` +
+        pinRow(104, 34, 3, 8, true)
+      );
+    } else if (/ldr|fotoresistencia|laser|uv|color|tcs3200|gyml8511/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 18, 16, 84, 58, 5) +
+        `<circle cx="52" cy="45" r="16" fill="#d97706" stroke="#fde68a" stroke-width="1.8"/>
+         <path d="M40 39h24M40 45h24M40 51h24" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+         <circle cx="84" cy="34" r="4" fill="#38bdf8"/><circle cx="84" cy="56" r="4" fill="#22c55e"/>` +
+        pinRow(102, 34, 3, 8, true)
+      );
+    } else if (/temperatura|ds18b20|mlx90614|lm35|termostato|w1209|max31865/.test(s)) {
+      svg = svgWrap(
+        `<rect x="14" y="35" width="44" height="20" rx="10" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+         <path d="M58 45 C74 45, 74 26, 94 26" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+         <path d="M58 45 H94" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+         <path d="M58 45 C74 45, 74 64, 94 64" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+         <circle cx="30" cy="45" r="4" fill="#ef4444"/>`
+      );
+    } else if (/mpu6050|acelerometro|giroscopio|bmp180|barometrica/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 22, 16, 76, 58, 5) +
+        `<rect x="46" y="31" width="28" height="28" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
+         <path d="M60 45 L60 22 M60 45 L82 45 M60 45 L46 58" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+         <circle cx="60" cy="45" r="3" fill="#facc15"/>` +
+        pinRow(34, 74, 6, 8, false)
+      );
+    } else if (/cardiaca|corazon|pulso|max30102|emg|ad8232/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#991b1b', 16, 16, 88, 58, 6) +
+        `<path d="M24 46 H40 L48 28 L57 62 L66 36 L74 46 H96" fill="none" stroke="#fca5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+         <circle cx="60" cy="45" r="20" fill="none" stroke="#ef4444" stroke-opacity="0.35" stroke-width="1.5"/>`
+      );
+    } else if (/celda de carga|hx711/.test(s)) {
+      svg = svgWrap(
+        `<rect x="12" y="24" width="64" height="24" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/>
+         <circle cx="24" cy="36" r="4" fill="#334155"/><circle cx="64" cy="36" r="4" fill="#334155"/>
+         <rect x="38" y="31" width="12" height="10" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>` +
+        pcbBase('#15803d', 68, 42, 42, 34, 4) +
+        `<rect x="78" y="50" width="22" height="16" rx="2" fill="#0f172a"/>`
+      );
+    } else if (/microfono|sonido|buzzer|voz/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 18, 16, 84, 58, 5) +
+        `<circle cx="48" cy="45" r="18" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+         <circle cx="48" cy="45" r="10" fill="#0f172a" stroke="#64748b" stroke-width="1.4"/>
+         <circle cx="48" cy="45" r="3.5" fill="#94a3b8"/>
+         <path d="M74 34 a14 14 0 0 1 0 22 M82 28 a22 22 0 0 1 0 34" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>`
+      );
+    } else if (/amplificador|audio|pam8403|pam8610|tpa3110|tpa3116|lm386|xl-p40n/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#15803d', 12, 16, 96, 58, 5) +
+        `<rect x="20" y="26" width="28" height="38" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+         <circle cx="66" cy="45" r="13" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+         <line x1="66" y1="45" x2="73" y2="36" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+         <rect x="86" y="26" width="14" height="38" rx="2" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>`
+      );
+    } else if (/joystick/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#0f172a', 18, 14, 84, 62, 6) +
+        `<circle cx="60" cy="45" r="22" fill="#334155" stroke="#64748b" stroke-width="2"/>
+         <circle cx="60" cy="45" r="14" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+         <circle cx="56" cy="41" r="4" fill="#475569"/>` +
+        pinRow(40, 76, 5, 8, false)
+      );
+    } else if (/teclado|4x4/.test(s)) {
+      let keys = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const isBlue = c < 3;
+          keys += `<rect x="${28 + c * 16}" y="${16 + r * 14}" width="12" height="10" rx="2" fill="${isBlue ? '#2563eb' : '#dc2626'}"/>`;
+        }
+      }
+      svg = svgWrap(
+        `<rect x="22" y="10" width="76" height="68" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>` +
+        keys + `<rect x="52" y="78" width="16" height="10" fill="#cbd5e1"/>`
+      );
+    } else if (/camara|ov7670/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 22, 12, 76, 66, 5) +
+        `<rect x="38" y="23" width="44" height="44" rx="5" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+         <circle cx="60" cy="45" r="15" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+         <circle cx="60" cy="45" r="8" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+         <circle cx="57" cy="42" r="2.5" fill="#38bdf8" fill-opacity="0.75"/>`
+      );
+    } else if (/micro sd|tarjeta/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 18, 16, 84, 58, 5) +
+        `<rect x="34" y="22" width="52" height="44" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+         <rect x="42" y="30" width="36" height="24" rx="2" fill="#94a3b8"/>
+         <text x="60" y="46" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#0f172a">SD</text>` +
+        pinRow(10, 28, 6, 6, true)
+      );
+    } else if (/rtc|reloj|ds1302/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#15803d', 16, 16, 88, 58, 5) +
+        `<circle cx="48" cy="45" r="20" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+         <text x="48" y="48" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#334155">CR2032</text>
+         <rect x="76" y="31" width="18" height="28" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>`
+      );
+    } else if (/shield|expansion|protoboard/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 12, 12, 96, 66, 6) +
+        `<rect x="22" y="22" width="76" height="8" rx="1.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+         <rect x="22" y="60" width="76" height="8" rx="1.5" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+         <rect x="30" y="34" width="60" height="22" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+         <path d="M36 41h48M36 49h48" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>`
+      );
+    } else if (/electrovalvula|solenoide|flujo/.test(s)) {
+      svg = svgWrap(
+        `<rect x="14" y="36" width="92" height="22" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.8"/>
+         <rect x="38" y="16" width="44" height="32" rx="4" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
+         <path d="M26 47h68" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round"/>`
+      );
+    } else if (/corriente|acs712|fz0430|bidireccional/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 16, 18, 88, 54, 5) +
+        `<rect x="22" y="28" width="22" height="34" rx="2" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
+         <circle cx="33" cy="38" r="3" fill="#cbd5e1"/><circle cx="33" cy="52" r="3" fill="#cbd5e1"/>
+         <rect x="58" y="33" width="26" height="24" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>` +
+        pinRow(104, 34, 3, 8, true)
+      );
+    } else if (/tactil|ttp223|fuerza|fsr402/.test(s)) {
+      svg = svgWrap(
+        pcbBase('#b91c1c', 22, 14, 76, 62, 6) +
+        `<circle cx="60" cy="45" r="20" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="2"/>
+         <circle cx="60" cy="45" r="12" fill="none" stroke="#facc15" stroke-width="1.6"/>
+         <circle cx="60" cy="45" r="4" fill="#facc15"/>`
+      );
+    } else {
+      // Hall / Reed / Vibration / Knock / NE555 / Generic Arduino Breakout PCB
+      svg = svgWrap(
+        pcbBase('#1d4ed8', 16, 16, 88, 58, 5) +
+        `<rect x="32" y="30" width="28" height="30" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+         <circle cx="38" cy="36" r="1.8" fill="#cbd5e1"/>
+         <rect x="70" y="30" width="20" height="14" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+         <circle cx="75" cy="56" r="3.5" fill="#22c55e"/><circle cx="86" cy="56" r="3.5" fill="#38bdf8"/>` +
+        pinRow(104, 32, 4, 7, true)
+      );
+    }
+
+    HW_CACHE.set(d.n, svg);
+    return svg;
+  }
+
+  function renderModuleVisual(d, eager = false) {
+    const customSrc = state.customPhotos.get(d.n);
+    const imgMap = window.MODULE_IMAGES || {};
+    const src = customSrc || imgMap[d.n];
+    if (src) {
+      return {
+        hasPhoto: true,
+        html: `<img class="hw-photo" src="${esc(src)}" alt="${esc(d.t)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.display='none';this.parentElement.classList.add('is-svg');this.nextElementSibling.style.display='block'"><span class="hw-fallback" style="display:none">${getHardwareSVG(d)}</span>`
+      };
+    }
+    return {
+      hasPhoto: false,
+      html: `<span class="hw-fallback">${getHardwareSVG(d)}</span>`
+    };
+  }
+
+  /* ========================================================================
+     3. PERSISTENT STATE (LOCALSTORAGE + INDEXEDDB FOR CUSTOM PHOTOS)
+     ======================================================================== */
+  const STORAGE_KEYS = {
+    theme: 'arduino_catalog_theme_v1',
+    favorites: 'arduino_catalog_favorites_v1',
+    customModules: 'arduino_catalog_custom_modules_v1',
+    customPhotosFallback: 'arduino_catalog_custom_photos_v1'
+  };
+
+  function loadCustomModules() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.customModules) || '[]');
+      if (Array.isArray(raw)) {
+        raw.forEach(item => {
+          if (typeof item.n !== 'number' || !item.t || MODULE_BY_ID.has(item.n)) return;
+          const mod = enrichModule({ n: item.n, t: String(item.t), c: String(item.c || ''), custom: true });
+          D.push(mod);
+          MODULE_BY_ID.set(mod.n, mod);
+        });
+        D.sort((a, b) => a.n - b.n);
+      }
+    } catch (_) {}
+  }
+
+  function saveCustomModules() {
+    try {
+      const custom = D.filter(d => d.custom).map(d => ({ n: d.n, t: d.t, c: d.c }));
+      localStorage.setItem(STORAGE_KEYS.customModules, JSON.stringify(custom));
+    } catch (_) {}
+  }
+
+  loadCustomModules();
+
+  // IndexedDB photo store (supports high-capacity photo storage on iPhone/Android/Desktop)
+  const PHOTO_DB_NAME = 'arduino_catalog_db_v1';
+  const PHOTO_STORE = 'photos';
+  let photoDbPromise = null;
+
+  function openPhotoDB() {
+    if (photoDbPromise) return photoDbPromise;
+    photoDbPromise = new Promise(resolve => {
+      if (!('indexedDB' in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(PHOTO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+            db.createObjectStore(PHOTO_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return photoDbPromise;
+  }
+
+  async function loadAllCustomPhotos() {
+    const db = await openPhotoDB();
+    if (db) {
+      return new Promise(resolve => {
+        try {
+          const tx = db.transaction(PHOTO_STORE, 'readonly');
+          const store = tx.objectStore(PHOTO_STORE);
+          const req = store.openCursor();
+          req.onsuccess = e => {
+            const cursor = e.target.result;
+            if (cursor) {
+              state.customPhotos.set(Number(cursor.key), cursor.value);
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          req.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+    try {
+      const fb = JSON.parse(localStorage.getItem(STORAGE_KEYS.customPhotosFallback) || '{}');
+      Object.entries(fb).forEach(([k, v]) => state.customPhotos.set(Number(k), v));
+    } catch (_) {}
+  }
+
+  async function saveCustomPhoto(id, dataUrl) {
+    state.customPhotos.set(id, dataUrl);
+    const db = await openPhotoDB();
+    if (db) {
+      await new Promise(resolve => {
+        try {
+          const tx = db.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).put(dataUrl, id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+      return;
+    }
+    try {
+      const fb = JSON.parse(localStorage.getItem(STORAGE_KEYS.customPhotosFallback) || '{}');
+      fb[id] = dataUrl;
+      localStorage.setItem(STORAGE_KEYS.customPhotosFallback, JSON.stringify(fb));
+    } catch (_) {}
+  }
+
+  async function deleteCustomPhoto(id) {
+    state.customPhotos.delete(id);
+    const db = await openPhotoDB();
+    if (db) {
+      await new Promise(resolve => {
+        try {
+          const tx = db.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+      return;
+    }
+    try {
+      const fb = JSON.parse(localStorage.getItem(STORAGE_KEYS.customPhotosFallback) || '{}');
+      delete fb[id];
+      localStorage.setItem(STORAGE_KEYS.customPhotosFallback, JSON.stringify(fb));
+    } catch (_) {}
+  }
+
+  // Compresses uploaded/camera images to crisp <=640px JPEG so storage stays fast and lightweight
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Error leyendo imagen'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Imagen no válida'));
+        img.onload = () => {
+          const maxDim = 640;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const cctx = c.getContext('2d');
+          cctx.fillStyle = '#ffffff';
+          cctx.fillRect(0, 0, w, h);
+          cctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', 0.84));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadFavorites() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites) || '[]');
+      if (Array.isArray(raw)) {
+        return new Set(raw.filter(id => MODULE_BY_ID.has(id)));
+      }
+    } catch (_) {}
+    return new Set();
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify([...state.favorites]));
+    } catch (_) {}
+  }
+
+  function loadTheme() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.theme);
+      if (saved === 'dark' || saved === 'light' || saved === 'tech-blue') return saved;
+    } catch (_) {}
+    return 'tech-blue';
+  }
+
+  const state = {
+    query: '',
+    category: 'todos',
+    onlyFavorites: false,
+    favorites: loadFavorites(),
+    customPhotos: new Map(),
+    theme: loadTheme(),
+    activeModalId: null,
+    addModalOpen: false,
+    pendingNewPhoto: null,
+    lastFocusedEl: null
+  };
+
+  /* ========================================================================
+     4. DOM REFERENCES
+     ======================================================================== */
+  const q = document.getElementById('q');
+  const clearBtn = document.getElementById('clear-btn');
+  const list = document.getElementById('list');
+  const emp = document.getElementById('empty');
+  const resetFiltersBtn = document.getElementById('reset-filters-btn');
+  const categoryBar = document.getElementById('category-bar');
+  const themeButtons = document.querySelectorAll('[data-theme-set]');
+
+  const modal = document.getElementById('detail-modal');
+  const modalIdPill = document.getElementById('modal-id-pill');
+  const modalBigNum = document.getElementById('modal-big-num');
+  const modalSchematic = document.getElementById('modal-schematic');
+  const modalTitle = document.getElementById('modal-title');
+  const modalCode = document.getElementById('modal-code');
+  const modalFavBtn = document.getElementById('modal-fav-btn');
+  const modalDeleteBtn = document.getElementById('modal-delete-btn');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const changePhotoBtn = document.getElementById('change-photo-btn');
+  const resetPhotoBtn = document.getElementById('reset-photo-btn');
+  const photoFileInput = document.getElementById('photo-file-input');
+
+  const openAddModalBtn = document.getElementById('open-add-modal-btn');
+  const addModal = document.getElementById('add-modal');
+  const addModalCloseBtn = document.getElementById('add-modal-close-btn');
+  const addCancelBtn = document.getElementById('add-cancel-btn');
+  const addModuleForm = document.getElementById('add-module-form');
+  const newNumInput = document.getElementById('new-num');
+  const newNameInput = document.getElementById('new-name');
+  const newCodeInput = document.getElementById('new-code');
+  const addPhotoBtn = document.getElementById('add-photo-btn');
+  const addPhotoClearBtn = document.getElementById('add-photo-clear-btn');
+  const addPhotoInput = document.getElementById('add-photo-input');
+  const addPhotoPreview = document.getElementById('add-photo-preview');
+  const addFormError = document.getElementById('add-form-error');
+
+  const toastEl = document.getElementById('toast');
+  const toastText = document.getElementById('toast-text');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isPointerFine = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  /* ========================================================================
+     5. THEME MANAGEMENT
+     ======================================================================== */
+  const THEME_META_COLORS = {
+    'tech-blue': '#040b18',
+    'dark': '#090d14',
+    'light': '#eef2f8'
+  };
+
+  function applyTheme(theme, persist = true) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', THEME_META_COLORS[theme] || '#040b18');
+    themeButtons.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeSet === theme));
+    });
+    if (persist) {
+      try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (_) {}
+    }
+    if (typeof updateCanvasColors === 'function') updateCanvasColors();
+  }
+
+  themeButtons.forEach(btn => {
+    btn.addEventListener('click', e => {
+      createRipple(btn, e);
+      applyTheme(btn.dataset.themeSet, true);
+    });
+  });
+
+  /* ========================================================================
+     6. SEARCH & ACCURATE HIGHLIGHTING (ACCENT & HYPHEN INSENSITIVE)
+     ======================================================================== */
+  function esc(s) {
+    return s.replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  }
+
+  // Maps normalized string indices back to original string indices so accents highlight reliably
+  function buildNormIndexMap(s) {
+    let nStr = '';
+    const map = [];
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      for (let j = 0; j < ch.length; j++) {
+        nStr += ch[j];
+        map.push(i);
+      }
+    }
+    return { nStr, map };
+  }
+
+  function hl(s, rawTerms, cleanTerms) {
+    if (!s) return '';
+    if (!rawTerms.length) return esc(s);
+    const { nStr, map } = buildNormIndexMap(s);
+    const marks = [];
+
+    // Match raw normalized terms (preserving hyphens/underscores)
+    for (const t of rawTerms) {
+      if (!t) continue;
+      let p = 0;
+      while ((p = nStr.indexOf(t, p)) > -1) {
+        marks.push([map[p], map[p + t.length - 1] + 1]);
+        p += t.length;
+      }
+    }
+
+    // Also match hyphen/underscore-stripped terms (e.g. "hc05" matches "HC-05")
+    let compactStr = '';
+    const compactMap = [];
+    for (let i = 0; i < nStr.length; i++) {
+      if (nStr[i] !== '-' && nStr[i] !== '_') {
+        compactStr += nStr[i];
+        compactMap.push(map[i]);
+      }
+    }
+    for (const t of cleanTerms) {
+      if (!t) continue;
+      let p = 0;
+      while ((p = compactStr.indexOf(t, p)) > -1) {
+        marks.push([compactMap[p], compactMap[p + t.length - 1] + 1]);
+        p += t.length;
+      }
+    }
+
+    if (!marks.length) return esc(s);
+    marks.sort((a, b) => a[0] - b[0]);
+    const merged = [];
+    for (const r of marks) {
+      if (merged.length && r[0] <= merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], r[1]);
+      } else {
+        merged.push(r);
+      }
+    }
+
+    let out = '';
+    let idx = 0;
+    for (const [a, b] of merged) {
+      out += esc(s.slice(idx, a)) + '<mark>' + esc(s.slice(a, b)) + '</mark>';
+      idx = b;
+    }
+    return out + esc(s.slice(idx));
+  }
+
+  /* ========================================================================
+     7. CATEGORY BAR & RENDER PIPELINE
+     ======================================================================== */
+  function buildCategoryBar() {
+    const counts = { todos: D.length };
+    CATEGORIES.forEach(c => {
+      if (c.id !== 'todos') {
+        counts[c.id] = D.filter(d => d.cats.includes(c.id)).length;
+      }
+    });
+
+    categoryBar.innerHTML = CATEGORIES.map(cat => `
+      <button type="button" class="cat-pill" data-cat="${cat.id}" aria-pressed="${state.category === cat.id && !state.onlyFavorites}">
+        ${cat.icon}
+        <span>${cat.label}</span>
+        <span class="cat-pill-count">${counts[cat.id]}</span>
+      </button>
+    `).join('');
+  }
+
+  function updateFilterUI() {
+    categoryBar.querySelectorAll('.cat-pill').forEach(btn => {
+      const active = !state.onlyFavorites && btn.dataset.cat === state.category;
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  const STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const CODE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+
+  function render() {
+    const raw = norm(q.value).trim();
+    const rawTerms = raw ? raw.split(/\s+/).filter(Boolean) : [];
+    const cleanTerms = rawTerms.map(t => t.replace(/[-_]/g, '')).filter(Boolean);
+
+    clearBtn.classList.toggle('visible', q.value.length > 0);
+
+    const res = D.filter(d => {
+      if (state.onlyFavorites && !state.favorites.has(d.n)) return false;
+      if (!state.onlyFavorites && state.category !== 'todos' && !d.cats.includes(state.category)) return false;
+      if (!cleanTerms.length) return true;
+      return cleanTerms.every(t => d.k.includes(t) || d.numStr === t);
+    });
+
+    // Optimize stagger animation: cap delay so large result sets feel snappy
+    const maxAnimated = 18;
+    list.innerHTML = res.map((d, idx) => {
+      const isFav = state.favorites.has(d.n);
+      const isNumMatch = cleanTerms.length > 0 && cleanTerms.includes(d.numStr);
+      const delay = idx < maxAnimated ? idx * 24 : 0;
+      const tagsHtml = d.cats
+        .slice(0, 2)
+        .map(cid => `<span class="tag-chip">${esc(CATEGORY_MAP[cid].label)}</span>`)
+        .join('');
+
+      const visual = renderModuleVisual(d, idx < 8);
+      return `<li class="card-item" style="--stagger:${delay}ms">
+        <article class="module-card${isFav ? ' is-favorite' : ''}" data-id="${d.n}" tabindex="0" role="button" aria-label="Ver detalles de ${esc(d.t)}, número ${d.n}">
+          <div class="card-left">
+            <div class="n${isNumMatch ? ' is-match' : ''}"><span class="n-prefix">#</span>${d.n}</div>
+            <div class="card-thumb${visual.hasPhoto ? '' : ' is-svg'}">${visual.html}</div>
+          </div>
+          <div class="card-body">
+            <div class="card-head">
+              <div class="t">${hl(d.t, rawTerms, cleanTerms)}</div>
+              <button type="button" class="fav-btn" data-fav="${d.n}" aria-pressed="${isFav}" aria-label="${isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}" title="${isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}">${STAR_SVG}</button>
+            </div>
+            ${d.c ? `<div class="c">${CODE_SVG}<span>${hl(d.c, rawTerms, cleanTerms)}</span></div>` : ''}
+            <div class="card-tags">${tagsHtml}</div>
+          </div>
+        </article>
+      </li>`;
+    }).join('');
+
+    const hasFilters = cleanTerms.length > 0 || state.category !== 'todos' || state.onlyFavorites;
+    emp.hidden = res.length > 0;
+    resetFiltersBtn.hidden = !hasFilters;
+
+    updateFilterUI();
+  }
+
+  /* ========================================================================
+     9. FAVORITES & TOAST FEEDBACK
+     ======================================================================== */
+  let toastTimer = null;
+  function showToast(message) {
+    toastText.textContent = message;
+    toastEl.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('visible');
+    }, 2200);
+  }
+
+  function toggleFavorite(id, triggerBtn) {
+    const added = !state.favorites.has(id);
+    if (added) {
+      state.favorites.add(id);
+    } else {
+      state.favorites.delete(id);
+    }
+    saveFavorites();
+
+    if (triggerBtn) {
+      triggerBtn.classList.remove('pop');
+      void triggerBtn.offsetWidth;
+      triggerBtn.classList.add('pop');
+    }
+
+    if (state.activeModalId === id) {
+      modalFavBtn.setAttribute('aria-pressed', String(added));
+    }
+
+    if (state.onlyFavorites) {
+      render();
+    } else {
+      // Targeted DOM update avoids re-animating the entire grid when toggling one star
+      const card = list.querySelector(`.module-card[data-id="${id}"]`);
+      if (card) {
+        card.classList.toggle('is-favorite', added);
+        const btn = card.querySelector('.fav-btn');
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(added));
+          btn.setAttribute('aria-label', added ? 'Quitar de favoritos' : 'Agregar a favoritos');
+          btn.title = added ? 'Quitar de favoritos' : 'Agregar a favoritos';
+        }
+      }
+      updateFilterUI();
+    }
+
+    showToast(added ? `Módulo #${id} agregado a favoritos` : `Módulo #${id} quitado de favoritos`);
+  }
+
+  function toggleFavoritesFilter() {
+    state.onlyFavorites = !state.onlyFavorites;
+    render();
+  }
+
+  /* ========================================================================
+     10. DETAIL MODAL & CLIPBOARD
+     ======================================================================== */
+  function openModal(id) {
+    const item = MODULE_BY_ID.get(id);
+    if (!item) return;
+
+    state.activeModalId = id;
+    state.lastFocusedEl = document.activeElement;
+
+    modalIdPill.textContent = `Lista #${item.n}`;
+    modalBigNum.textContent = String(item.n);
+    modalTitle.textContent = item.t;
+
+    const modalVis = renderModuleVisual(item, true);
+    modalSchematic.classList.toggle('is-svg', !modalVis.hasPhoto);
+    modalSchematic.innerHTML = modalVis.html;
+
+    resetPhotoBtn.hidden = !state.customPhotos.has(id);
+    modalDeleteBtn.hidden = !item.custom;
+
+    if (item.c) {
+      modalCode.textContent = item.c;
+      modalCode.classList.remove('is-empty');
+    } else {
+      modalCode.textContent = 'Sin código de referencia registrado';
+      modalCode.classList.add('is-empty');
+    }
+
+    modalFavBtn.setAttribute('aria-pressed', String(state.favorites.has(id)));
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => modalCloseBtn.focus());
+  }
+
+  function closeModal() {
+    if (state.activeModalId === null) return;
+    state.activeModalId = null;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+      state.lastFocusedEl.focus();
+    }
+  }
+
+  function refreshCardThumb(id) {
+    const item = MODULE_BY_ID.get(id);
+    if (!item) return;
+    const card = list.querySelector(`.module-card[data-id="${id}"]`);
+    if (card) {
+      const thumb = card.querySelector('.card-thumb');
+      if (thumb) {
+        const vis = renderModuleVisual(item, true);
+        thumb.classList.toggle('is-svg', !vis.hasPhoto);
+        thumb.innerHTML = vis.html;
+      }
+    }
+    if (state.activeModalId === id) {
+      const vis = renderModuleVisual(item, true);
+      modalSchematic.classList.toggle('is-svg', !vis.hasPhoto);
+      modalSchematic.innerHTML = vis.html;
+      resetPhotoBtn.hidden = !state.customPhotos.has(id);
+    }
+  }
+
+  /* ========================================================================
+     10B. ADD NEW MODULE MODAL
+     ======================================================================== */
+  const PLACEHOLDER_IMG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+
+  function getNextAvailableNumber() {
+    let maxN = 0;
+    for (const d of D) {
+      if (d.n > maxN) maxN = d.n;
+    }
+    return maxN + 1;
+  }
+
+  function resetAddPhotoPreview() {
+    state.pendingNewPhoto = null;
+    addPhotoInput.value = '';
+    addPhotoPreview.classList.remove('has-img');
+    addPhotoPreview.innerHTML = PLACEHOLDER_IMG_SVG;
+    addPhotoClearBtn.hidden = true;
+  }
+
+  function openAddModal() {
+    if (state.activeModalId !== null) closeModal();
+    state.addModalOpen = true;
+    state.lastFocusedEl = document.activeElement;
+    addModuleForm.reset();
+    newNumInput.value = String(getNextAvailableNumber());
+    addFormError.hidden = true;
+    addFormError.textContent = '';
+    resetAddPhotoPreview();
+
+    addModal.classList.add('is-open');
+    addModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => newNameInput.focus());
+  }
+
+  function closeAddModal() {
+    if (!state.addModalOpen) return;
+    state.addModalOpen = false;
+    addModal.classList.remove('is-open');
+    addModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+      state.lastFocusedEl.focus();
+    }
+  }
+
+  /* ========================================================================
+     11. MICROINTERACTIONS (RIPPLE, 3D TILT, MAGNETIC BUTTONS)
+     ======================================================================== */
+  function createRipple(el, event) {
+    if (prefersReducedMotion.matches || !el) return;
+    const rect = el.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const wave = document.createElement('span');
+    wave.className = 'ripple-wave';
+    wave.style.width = wave.style.height = `${size}px`;
+    const x = (event && typeof event.clientX === 'number' && event.clientX !== 0)
+      ? event.clientX - rect.left - size / 2
+      : rect.width / 2 - size / 2;
+    const y = (event && typeof event.clientY === 'number' && event.clientY !== 0)
+      ? event.clientY - rect.top - size / 2
+      : rect.height / 2 - size / 2;
+    wave.style.left = `${x}px`;
+    wave.style.top = `${y}px`;
+    el.appendChild(wave);
+    setTimeout(() => wave.remove(), 540);
+  }
+
+  // Delegated Hover 3D Tilt & Glow for Desktop Pointer-Fine Devices
+  let activeTiltCard = null;
+  list.addEventListener('pointermove', e => {
+    if (!isPointerFine.matches || prefersReducedMotion.matches) return;
+    const card = e.target.closest('.module-card');
+    if (activeTiltCard && activeTiltCard !== card) {
+      activeTiltCard.style.transform = '';
+    }
+    if (!card) {
+      activeTiltCard = null;
+      return;
+    }
+    activeTiltCard = card;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rx = ((y / rect.height) - 0.5) * -6;
+    const ry = ((x / rect.width) - 0.5) * 6;
+    card.style.setProperty('--mx', `${x}px`);
+    card.style.setProperty('--my', `${y}px`);
+    card.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+  });
+
+  list.addEventListener('pointerleave', () => {
+    if (activeTiltCard) {
+      activeTiltCard.style.transform = '';
+      activeTiltCard = null;
+    }
+  });
+
+  // Subtle Magnetic Buttons on Desktop
+  document.querySelectorAll('.magnetic').forEach(btn => {
+    btn.addEventListener('pointermove', e => {
+      if (!isPointerFine.matches || prefersReducedMotion.matches || btn.disabled) return;
+      const rect = btn.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+      btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    });
+    btn.addEventListener('pointerleave', () => {
+      btn.style.transform = '';
+    });
+  });
+
+  /* ========================================================================
+     12. EVENT LISTENERS & KEYBOARD SHORTCUTS
+     ======================================================================== */
+  q.addEventListener('input', render);
+
+  clearBtn.addEventListener('click', e => {
+    createRipple(clearBtn, e);
+    q.value = '';
+    render();
+    q.focus();
+  });
+
+  categoryBar.addEventListener('click', e => {
+    const pill = e.target.closest('.cat-pill');
+    if (!pill) return;
+    createRipple(pill, e);
+    state.onlyFavorites = false;
+    state.category = pill.dataset.cat;
+    render();
+  });
+
+  resetFiltersBtn.addEventListener('click', e => {
+    createRipple(resetFiltersBtn, e);
+    q.value = '';
+    state.category = 'todos';
+    state.onlyFavorites = false;
+    render();
+    q.focus();
+  });
+
+  // Event delegation for card clicks and favorite star toggles
+  list.addEventListener('click', e => {
+    const favBtn = e.target.closest('.fav-btn');
+    if (favBtn) {
+      e.stopPropagation();
+      createRipple(favBtn, e);
+      toggleFavorite(Number(favBtn.dataset.fav), favBtn);
+      return;
+    }
+    const card = e.target.closest('.module-card');
+    if (card) {
+      createRipple(card, e);
+      openModal(Number(card.dataset.id));
+    }
+  });
+
+  list.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.module-card');
+    if (!card || e.target.closest('.fav-btn')) return;
+    e.preventDefault();
+    openModal(Number(card.dataset.id));
+  });
+
+  modalCloseBtn.addEventListener('click', e => {
+    createRipple(modalCloseBtn, e);
+    closeModal();
+  });
+
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal();
+  });
+
+  modalFavBtn.addEventListener('click', e => {
+    if (state.activeModalId === null) return;
+    createRipple(modalFavBtn, e);
+    toggleFavorite(state.activeModalId, modalFavBtn);
+  });
+
+  // Change / Restore product photo
+  changePhotoBtn.addEventListener('click', e => {
+    createRipple(changePhotoBtn, e);
+    photoFileInput.value = '';
+    photoFileInput.click();
+  });
+
+  photoFileInput.addEventListener('change', async () => {
+    const file = photoFileInput.files && photoFileInput.files[0];
+    if (!file || state.activeModalId === null) return;
+    const id = state.activeModalId;
+    try {
+      const dataUrl = await compressImageFile(file);
+      await saveCustomPhoto(id, dataUrl);
+      refreshCardThumb(id);
+      showToast(`Foto actualizada para el módulo #${id}`);
+    } catch (_) {
+      showToast('No se pudo cargar la imagen seleccionada');
+    }
+  });
+
+  resetPhotoBtn.addEventListener('click', async e => {
+    if (state.activeModalId === null) return;
+    const id = state.activeModalId;
+    createRipple(resetPhotoBtn, e);
+    await deleteCustomPhoto(id);
+    refreshCardThumb(id);
+    showToast(`Foto original restaurada en #${id}`);
+  });
+
+  // Delete custom-added module (original 136 modules cannot be deleted)
+  modalDeleteBtn.addEventListener('click', async e => {
+    if (state.activeModalId === null) return;
+    const id = state.activeModalId;
+    const item = MODULE_BY_ID.get(id);
+    if (!item || !item.custom) return;
+    createRipple(modalDeleteBtn, e);
+    const idx = D.findIndex(d => d.n === id);
+    if (idx > -1) D.splice(idx, 1);
+    MODULE_BY_ID.delete(id);
+    state.favorites.delete(id);
+    saveFavorites();
+    saveCustomModules();
+    await deleteCustomPhoto(id);
+    closeModal();
+    buildCategoryBar();
+    render();
+    showToast(`Módulo #${id} eliminado`);
+  });
+
+  // Add new module modal listeners
+  openAddModalBtn.addEventListener('click', e => {
+    createRipple(openAddModalBtn, e);
+    openAddModal();
+  });
+
+  addModalCloseBtn.addEventListener('click', e => {
+    createRipple(addModalCloseBtn, e);
+    closeAddModal();
+  });
+
+  addCancelBtn.addEventListener('click', e => {
+    createRipple(addCancelBtn, e);
+    closeAddModal();
+  });
+
+  addModal.addEventListener('click', e => {
+    if (e.target === addModal) closeAddModal();
+  });
+
+  addPhotoBtn.addEventListener('click', e => {
+    createRipple(addPhotoBtn, e);
+    addPhotoInput.value = '';
+    addPhotoInput.click();
+  });
+
+  addPhotoInput.addEventListener('change', async () => {
+    const file = addPhotoInput.files && addPhotoInput.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file);
+      state.pendingNewPhoto = dataUrl;
+      addPhotoPreview.classList.add('has-img');
+      addPhotoPreview.innerHTML = `<img src="${dataUrl}" alt="Vista previa">`;
+      addPhotoClearBtn.hidden = false;
+    } catch (_) {
+      showToast('No se pudo procesar la imagen');
+    }
+  });
+
+  addPhotoClearBtn.addEventListener('click', e => {
+    createRipple(addPhotoClearBtn, e);
+    resetAddPhotoPreview();
+  });
+
+  addModuleForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const rawNum = newNumInput.value.trim();
+    const num = Number(rawNum);
+    const name = newNameInput.value.trim();
+    const code = newCodeInput.value.trim();
+
+    if (rawNum === '' || !Number.isInteger(num) || num < 0) {
+      addFormError.textContent = 'Ingresa un número de lista entero válido (0 o mayor).';
+      addFormError.hidden = false;
+      newNumInput.focus();
+      return;
+    }
+    if (MODULE_BY_ID.has(num)) {
+      addFormError.textContent = `Ya existe un módulo con el número #${num}. Elige otro número.`;
+      addFormError.hidden = false;
+      newNumInput.focus();
+      return;
+    }
+    if (!name) {
+      addFormError.textContent = 'Ingresa el nombre del módulo.';
+      addFormError.hidden = false;
+      newNameInput.focus();
+      return;
+    }
+
+    addFormError.hidden = true;
+    const newMod = enrichModule({ n: num, t: name, c: code, custom: true });
+    D.push(newMod);
+    D.sort((a, b) => a.n - b.n);
+    MODULE_BY_ID.set(newMod.n, newMod);
+    saveCustomModules();
+
+    if (state.pendingNewPhoto) {
+      await saveCustomPhoto(newMod.n, state.pendingNewPhoto);
+    }
+
+    closeAddModal();
+    state.onlyFavorites = false;
+    state.category = 'todos';
+    q.value = '';
+    buildCategoryBar();
+    render();
+    showToast(`Módulo #${newMod.n} agregado al catálogo`);
+  });
+
+  // Keyboard Shortcuts: Ctrl+K, Ctrl+Shift+F, Escape
+  document.addEventListener('keydown', e => {
+    const key = e.key.toLowerCase();
+
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && key === 'k') {
+      e.preventDefault();
+      if (state.activeModalId !== null) closeModal();
+      if (state.addModalOpen) closeAddModal();
+      q.focus();
+      q.select();
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && key === 'f') {
+      e.preventDefault();
+      if (state.activeModalId !== null) closeModal();
+      if (state.addModalOpen) closeAddModal();
+      toggleFavoritesFilter();
+      showToast(state.onlyFavorites ? 'Mostrando solo favoritos' : 'Mostrando todo el catálogo');
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (state.addModalOpen) {
+        e.preventDefault();
+        closeAddModal();
+      } else if (state.activeModalId !== null) {
+        e.preventDefault();
+        closeModal();
+      } else if (q.value.length > 0) {
+        e.preventDefault();
+        q.value = '';
+        render();
+      }
+    }
+  });
+
+  /* ========================================================================
+     13. ANTIGRAVITY PARTICLE CANVAS (DESKTOP INTERACTIVE + MOBILE OPTIMIZED)
+     ======================================================================== */
+  const canvas = document.getElementById('antigravity-canvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let particles = [];
+  let cw = 0;
+  let ch = 0;
+  let rafId = null;
+  let dotRGB = '56, 189, 248';
+  let lineRGB = '37, 99, 235';
+  const pointer = { x: -9999, y: -9999, active: false };
+
+  function updateCanvasColors() {
+    const styles = getComputedStyle(document.documentElement);
+    dotRGB = styles.getPropertyValue('--particle-dot').trim() || '56, 189, 248';
+    lineRGB = styles.getPropertyValue('--particle-line').trim() || '37, 99, 235';
+  }
+
+  function initCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    canvas.style.width = cw + 'px';
+    canvas.style.height = ch + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const isMobile = cw < 768;
+    const count = isMobile
+      ? Math.min(26, Math.max(16, Math.floor((cw * ch) / 18000)))
+      : Math.min(68, Math.max(36, Math.floor((cw * ch) / 22000)));
+
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      vx: (Math.random() - 0.5) * (isMobile ? 0.28 : 0.42),
+      vy: (Math.random() - 0.5) * (isMobile ? 0.28 : 0.42) - 0.08, // subtle upward antigravity drift
+      r: Math.random() * 1.6 + 0.9,
+      a: Math.random() * 0.42 + 0.22
+    }));
+
+    updateCanvasColors();
+    drawFrame(prefersReducedMotion.matches);
+  }
+
+  function drawFrame(staticOnly = false) {
+    ctx.clearRect(0, 0, cw, ch);
+    const isMobile = cw < 768;
+    const linkDist = isMobile ? 105 : 138;
+    const linkDistSq = linkDist * linkDist;
+    const cursorDist = 145;
+    const cursorDistSq = cursorDist * cursorDist;
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (!staticOnly) {
+        if (pointer.active && !isMobile) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < cursorDistSq && dSq > 0.01) {
+            const dist = Math.sqrt(dSq);
+            const force = (1 - dist / cursorDist) * 0.55;
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+          }
+        }
+
+        // Gentle damping & subtle antigravity float
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 - 0.002;
+        if (Math.abs(p.vx) < 0.08) p.vx += (Math.random() - 0.5) * 0.02;
+        if (Math.abs(p.vy) < 0.08) p.vy -= 0.01;
+
+        const maxV = isMobile ? 0.55 : 1.35;
+        p.vx = Math.max(-maxV, Math.min(maxV, p.vx));
+        p.vy = Math.max(-maxV, Math.min(maxV, p.vy));
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -12) p.x = cw + 12;
+        else if (p.x > cw + 12) p.x = -12;
+        if (p.y < -12) p.y = ch + 12;
+        else if (p.y > ch + 12) p.y = -12;
+      }
+
+      // Draw particle
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${dotRGB}, ${p.a})`;
+      ctx.fill();
+
+      // Subtle connections
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < linkDistSq) {
+          const alpha = (1 - dSq / linkDistSq) * (isMobile ? 0.14 : 0.19);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(${lineRGB}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function startCanvasLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (prefersReducedMotion.matches) {
+      drawFrame(true);
+      return;
+    }
+    function loop() {
+      if (!document.hidden) {
+        drawFrame(false);
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => {
+    pointer.active = false;
+  });
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      initCanvas();
+      startCanvasLoop();
+    }, 180);
+  }, { passive: true });
+
+  const onReducedMotionChange = () => {
+    initCanvas();
+    startCanvasLoop();
+  };
+  if (prefersReducedMotion.addEventListener) {
+    prefersReducedMotion.addEventListener('change', onReducedMotionChange);
+  } else if (prefersReducedMotion.addListener) {
+    prefersReducedMotion.addListener(onReducedMotionChange);
+  }
+
+  /* ========================================================================
+     14. INITIALIZATION
+     ======================================================================== */
+  applyTheme(state.theme, false);
+  buildCategoryBar();
+  render();
+  initCanvas();
+  startCanvasLoop();
+  loadAllCustomPhotos().then(() => {
+    if (state.customPhotos.size > 0) {
+      state.customPhotos.forEach((_, id) => refreshCardThumb(id));
+    }
+  });
+})();
+</script>
+</body>
+</html>
